@@ -1,0 +1,26 @@
+services:
+  postgres:
+    image: postgres:latest
+    expose:
+      - "5432"
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data/
+    env_file: .env
+    restart: always
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U user" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    command: sanic server:app --host 0.0.0.0 --port 8000 --reload
+    env_file: .env
+    volumes:
+      - .:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
